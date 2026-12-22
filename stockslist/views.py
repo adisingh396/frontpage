@@ -71,11 +71,12 @@ class Dashboard(generic.TemplateView):
 
 @login_required
 def purchaseSuccess(request):
-    purchase_data = request.session.get('purchase_data', None)
-    purchase_data['total_cost'] = purchase_data['brought_prize']*purchase_data['quantity']
-    purchase_data['amount_left'] = round(get_object_or_404(UserCreds, username=request.user.username).amount,2)
+    purchase_data = request.session.get('purchase_data')
     if not purchase_data:
         return redirect('stockslist:index')
+    purchase_data = purchase_data.copy()
+    purchase_data['total_cost'] = purchase_data['brought_prize']*purchase_data['quantity']
+    purchase_data['amount_left'] = round(get_object_or_404(UserCreds, username=request.user.username).amount,2)
     return render(request, 'stockslist/successBuy.html', context={'data':purchase_data})
 
 @login_required
